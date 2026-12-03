@@ -263,7 +263,7 @@ check_installation() {
     # Check virtualization tools
     echo
     log_info "Virtualization Tools:"
-    if dpkg -l | grep -q libvirt-dev; then
+    if grep -q libvirt-dev < <(dpkg -l); then
         echo "  ✓ libvirt-dev: Installed"
     else
         echo "  ✗ libvirt-dev: Not installed"
