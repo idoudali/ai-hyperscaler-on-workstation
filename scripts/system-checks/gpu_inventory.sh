@@ -128,7 +128,7 @@ detect_nvidia_sound_devices() {
     fi
 
     # Check if this is an audio device
-    if echo "${device_info}" | grep -q "Audio device\|Multimedia audio controller"; then
+    if grep -q "Audio device\|Multimedia audio controller" <<< "${device_info}"; then
       # Extract vendor and device IDs
       local vendor_device_ids
       vendor_device_ids=$(echo "${device_info}" | grep -Eo '[0-9a-f]{4}:[0-9a-f]{4}' | head -n1 || true)
@@ -293,7 +293,7 @@ detect_gpus_with_nvidia_smi() {
     local mig_capable="false" mig_mode="disabled"
     local q
     q=$(nvidia-smi -i "${gpu_index}" -q 2>/dev/null || true)
-    if echo "${q}" | grep -q "MIG Mode"; then
+    if grep -q "MIG Mode" <<< "${q}"; then
       local current_line
       current_line=$(echo "${q}" \
         | awk '/MIG Mode/{flag=1;next}/^\S/{flag=0}flag' \

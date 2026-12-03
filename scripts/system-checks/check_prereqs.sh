@@ -395,7 +395,7 @@ check_kvm_acceleration() {
         vendor_module="unknown"
     fi
 
-    if [[ "${vendor_module}" != "unknown" ]] && ! lsmod | grep -q "^${vendor_module}"; then
+    if [[ "${vendor_module}" != "unknown" ]] && ! grep -q "^${vendor_module}" < <(lsmod); then
         warn "KVM base module is loaded, but vendor-specific module (${vendor_module}) is not loaded."
         warn "Command used: lsmod | grep '^${vendor_module}'"
         warn "This may cause performance issues or prevent KVM from working properly."
@@ -544,7 +544,7 @@ check_gpu_drivers() {
         local failure_analysis=""
         local suggested_fix=""
 
-        if echo "${nvidia_smi_output}" | grep -q "NVIDIA-SMI has failed"; then
+        if grep -q "NVIDIA-SMI has failed" <<< "${nvidia_smi_output}"; then
             failure_analysis="nvidia-smi failed to communicate with NVIDIA driver"
             suggested_fix="Driver may not be loaded. Try:
    # Check if driver is loaded:
@@ -556,7 +556,7 @@ check_gpu_drivers() {
    # If that fails, reinstall drivers:
    sudo ubuntu-drivers autoinstall
    sudo reboot"
-        elif echo "${nvidia_smi_output}" | grep -q "No devices were found"; then
+        elif grep -q "No devices were found" <<< "${nvidia_smi_output}"; then
             failure_analysis="No NVIDIA GPUs detected by the driver"
             suggested_fix="Check hardware and BIOS settings:
    # Verify GPU is detected by system:
@@ -567,7 +567,7 @@ check_gpu_drivers() {
 
    # Check if nouveau is conflicting:
    lsmod | grep nouveau"
-        elif echo "${nvidia_smi_output}" | grep -q "command not found"; then
+        elif grep -q "command not found" <<< "${nvidia_smi_output}"; then
             failure_analysis="nvidia-smi command not found despite being in PATH"
             suggested_fix="Reinstall NVIDIA drivers completely:
    sudo apt remove --purge nvidia-*
@@ -649,7 +649,7 @@ check_packages() {
     for pkg in "${required_packages[@]}"; do
         local package_status
         if ! package_status=$(dpkg -s "${pkg}" 2>&1); then
-            if echo "${package_status}" | grep -q "is not installed"; then
+            if grep -q "is not installed" <<< "${package_status}"; then
                 missing_packages+=("${pkg}")
             else
                 package_check_errors+=("${pkg}: ${package_status}")
@@ -987,7 +987,7 @@ check_user_groups() {
             continue
         fi
 
-        if echo "${group_members}" | grep -q "\b${current_user}\b"; then
+        if grep -q "\b${current_user}\b" <<< "${group_members}"; then
             success "User ${current_user} is a member of the '${group}' group."
             log "Command used: getent group ${group}"
         else

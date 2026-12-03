@@ -209,7 +209,7 @@ check_k3s_installed() {
     # Check if k3s binary exists
     if [ -f /usr/local/bin/k3s ] || command -v k3s &> /dev/null; then
         # Check if k3s service exists and is running
-        if systemctl list-unit-files | grep -q "^k3s.service" && systemctl is-active --quiet k3s 2>/dev/null; then
+        if grep -q "^k3s.service" < <(systemctl list-unit-files) && systemctl is-active --quiet k3s 2>/dev/null; then
             log_warn "k3s appears to be already installed and running"
             read -p "Do you want to reinstall? (y/N) " -n 1 -r
             echo
@@ -361,7 +361,7 @@ configure_containerd() {
     fi
 
     # Restart k3s to pick up containerd changes (if k3s is installed and running)
-    if systemctl list-unit-files | grep -q "^k3s.service" && systemctl is-active --quiet k3s 2>/dev/null; then
+    if grep -q "^k3s.service" < <(systemctl list-unit-files) && systemctl is-active --quiet k3s 2>/dev/null; then
         log_info "Restarting k3s to pick up containerd changes..."
         systemctl restart k3s || true
         sleep 5
