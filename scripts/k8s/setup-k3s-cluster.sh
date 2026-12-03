@@ -85,6 +85,7 @@ install_nvidia_container_toolkit() {
 
     # Detect distribution
     if [ -f /etc/os-release ]; then
+        # shellcheck source=/dev/null
         . /etc/os-release
         DISTRO=$ID
     else
